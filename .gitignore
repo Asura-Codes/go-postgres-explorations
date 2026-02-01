@@ -1,0 +1,6 @@
+# Programs built by the labs
+*.exe
+bin/
+
+# Output of the labs
+*.log
