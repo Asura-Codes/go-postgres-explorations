@@ -1,0 +1,17 @@
+services:
+  db:
+    image: postgres:16.11-alpine
+    container_name: manufacturing_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: manufacturing_db
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - ./migrations/000001_init_schema.up.sql:/docker-entrypoint-initdb.d/01_schema.sql:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "manufacturing_db"]
+      interval: 1s
+      timeout: 3s
+      retries: 60
