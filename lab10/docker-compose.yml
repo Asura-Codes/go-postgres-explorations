@@ -1,0 +1,41 @@
+services:
+  postgres:
+    image: postgres:16.11-alpine
+    container_name: lab10_postgres
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: postgres
+    ports:
+      - "127.0.0.1:5432:5432"
+    volumes:
+      - ./migrations:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "postgres", "-d", "postgres"]
+      interval: 1s
+      retries: 60
+
+  pgbouncer:
+    image: edoburu/pgbouncer:v1.24.1-p1
+    container_name: lab10_pgbouncer
+    environment:
+      # the restricted user, so that row-level security also applies through PgBouncer
+      DB_USER: iot_app_user
+      DB_PASSWORD: iot_password
+      DB_HOST: postgres
+      DB_NAME: postgres
+      AUTH_TYPE: scram-sha-256
+      POOL_MODE: transaction
+      MAX_CLIENT_CONN: 100
+      DEFAULT_POOL_SIZE: 5
+      # may read the statistics of PgBouncer
+      STATS_USERS: iot_app_user
+    ports:
+      - "127.0.0.1:6432:5432"
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-p", "5432"]
+      interval: 1s
+      retries: 60
+    depends_on:
+      postgres:
+        condition: service_healthy
