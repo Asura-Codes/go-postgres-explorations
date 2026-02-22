@@ -1,0 +1,68 @@
+services:
+  orchestrator_db:
+    image: postgres:16.11-alpine
+    container_name: lab17_orchestrator
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secretpassword
+      POSTGRES_DB: orchestrator
+    ports:
+      - "127.0.0.1:5437:5432"
+    volumes:
+      - ./migrations/orchestrator:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U admin -d orchestrator"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  flight_db:
+    image: postgres:16.11-alpine
+    container_name: lab17_flight
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secretpassword
+      POSTGRES_DB: flight_service
+    ports:
+      - "127.0.0.1:5438:5432"
+    volumes:
+      - ./migrations/flight:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U admin -d flight_service"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  hotel_db:
+    image: postgres:16.11-alpine
+    container_name: lab17_hotel
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secretpassword
+      POSTGRES_DB: hotel_service
+    ports:
+      - "127.0.0.1:5439:5432"
+    volumes:
+      - ./migrations/hotel:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U admin -d hotel_service"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  car_db:
+    image: postgres:16.11-alpine
+    container_name: lab17_car
+    environment:
+      POSTGRES_USER: admin
+      POSTGRES_PASSWORD: secretpassword
+      POSTGRES_DB: car_service
+    ports:
+      - "127.0.0.1:5440:5432"
+    volumes:
+      - ./migrations/car:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U admin -d car_service"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
