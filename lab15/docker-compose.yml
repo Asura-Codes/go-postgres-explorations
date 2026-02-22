@@ -1,0 +1,32 @@
+services:
+  source_db:
+    image: postgres:16.11-alpine
+    container_name: lab15_source
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: social_graph
+    command: postgres -c wal_level=logical -c max_replication_slots=5 -c max_wal_senders=5
+    ports:
+      - "127.0.0.1:5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d social_graph"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
+
+  target_db:
+    image: postgres:16.11-alpine
+    container_name: lab15_target
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: social_graph
+    command: postgres -c wal_level=logical -c max_replication_slots=5 -c max_wal_senders=5
+    ports:
+      - "127.0.0.1:5433:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U postgres -d social_graph"]
+      interval: 2s
+      timeout: 5s
+      retries: 30
